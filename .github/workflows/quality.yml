@@ -25,6 +25,17 @@ jobs:
           node-version: '22'
           cache: npm
 
+      # Temporary repair diagnostic: generate a candidate lockfile on Linux.
+      - name: Generate candidate lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Upload candidate lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: repaired-package-lock
+          path: package-lock.json
+          retention-days: 7
+
       - name: Install dependencies
         run: npm ci
 
@@ -36,3 +47,6 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      - name: Require committed lockfile to match
+        run: git diff --exit-code -- package-lock.json
