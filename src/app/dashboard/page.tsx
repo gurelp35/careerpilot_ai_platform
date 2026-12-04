@@ -9,7 +9,8 @@ import type {
     ApplicationStatus,
     Priority,
 } from "@/types/application";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 import type { FormEvent } from "react";
 
 
@@ -74,7 +75,7 @@ function formatDate(date: string) {
 }
 
 export default function DashboardPage() {
-    const [applications, setApplications] = useState<Application[]>([]);
+    const [applications, setApplications] = useLocalStorage<Application[]>("careerPilotNextApplications", defaultApplications);
     const [searchTerm, setSearchTerm] = useState("");
 
     const [formData, setFormData] = useState<Omit<Application, "id">>({
@@ -86,27 +87,6 @@ export default function DashboardPage() {
         nextStep: "",
         notes: "",
     });
-
-    useEffect(() => {
-        const savedApplications = localStorage.getItem(
-            "careerPilotNextApplications"
-        );
-
-        if (savedApplications) {
-            setApplications(JSON.parse(savedApplications));
-        } else {
-            setApplications(defaultApplications);
-        }
-    }, []);
-
-    useEffect(() => {
-        if (applications.length > 0) {
-            localStorage.setItem(
-                "careerPilotNextApplications",
-                JSON.stringify(applications)
-            );
-        }
-    }, [applications]);
 
     const filteredApplications = useMemo(() => {
         return applications.filter((application) => {

@@ -2,7 +2,8 @@
 
 import Navbar from "@/components/Navbar";
 import { exampleAnswer, interviewQuestions } from "@/data/questions";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 import type { FormEvent } from "react";
 type SavedAnswer = {
     id: string;
@@ -73,23 +74,8 @@ export default function InterviewPage() {
     const [action, setAction] = useState("");
     const [result, setResult] = useState("");
     const [generatedAnswer, setGeneratedAnswer] = useState("");
-    const [savedAnswers, setSavedAnswers] = useState<SavedAnswer[]>([]);
+    const [savedAnswers, setSavedAnswers] = useLocalStorage<SavedAnswer[]>("careerPilotInterviewAnswers", []);
     const [message, setMessage] = useState("");
-
-    useEffect(() => {
-        const storedAnswers = localStorage.getItem("careerPilotInterviewAnswers");
-
-        if (storedAnswers) {
-            setSavedAnswers(JSON.parse(storedAnswers));
-        }
-    }, []);
-
-    useEffect(() => {
-        localStorage.setItem(
-            "careerPilotInterviewAnswers",
-            JSON.stringify(savedAnswers)
-        );
-    }, [savedAnswers]);
 
     const answerScore = useMemo(
         () => calculateAnswerScore(situation, task, action, result),
