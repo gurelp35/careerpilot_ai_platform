@@ -1,7 +1,8 @@
 "use client";
 
 import Navbar from "@/components/Navbar";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 type SectorInsight = {
     id: string;
     title: string;
@@ -142,22 +143,7 @@ const categories = [
 export default function SectorsPage() {
     const [selectedCategory, setSelectedCategory] = useState("All");
     const [searchTerm, setSearchTerm] = useState("");
-    const [favouriteIds, setFavouriteIds] = useState<string[]>([]);
-
-    useEffect(() => {
-        const savedFavourites = localStorage.getItem("careerPilotFavouriteSectors");
-
-        if (savedFavourites) {
-            setFavouriteIds(JSON.parse(savedFavourites));
-        }
-    }, []);
-
-    useEffect(() => {
-        localStorage.setItem(
-            "careerPilotFavouriteSectors",
-            JSON.stringify(favouriteIds)
-        );
-    }, [favouriteIds]);
+    const [favouriteIds, setFavouriteIds] = useLocalStorage<string[]>("careerPilotFavouriteSectors", []);
 
     const filteredSectors = useMemo(() => {
         return sectorInsights.filter((sector) => {
